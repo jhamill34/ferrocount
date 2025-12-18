@@ -1,0 +1,30 @@
+====================
+Single date
+====================
+2020-06-01
+
+---
+
+(source_file (date))
+
+====================
+Single comment
+====================
+; This is a comment
+
+---
+
+(source_file (comment))
+
+====================
+Full syntax 
+====================
+; Basic transaction
+2020-01-01
+
+
+---
+
+(source_file 
+    (comment)
+    (date))
