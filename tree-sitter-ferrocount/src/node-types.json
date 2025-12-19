@@ -50,6 +50,25 @@
     }
   },
   {
+    "type": "posting",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "account",
+          "named": true
+        },
+        {
+          "type": "amount",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "source_file",
     "named": true,
     "root": true,
@@ -59,19 +78,15 @@
       "required": false,
       "types": [
         {
-          "type": "account",
-          "named": true
-        },
-        {
-          "type": "amount",
-          "named": true
-        },
-        {
           "type": "comment",
           "named": true
         },
         {
           "type": "date",
+          "named": true
+        },
+        {
+          "type": "posting",
           "named": true
         }
       ]

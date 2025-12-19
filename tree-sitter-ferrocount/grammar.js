@@ -10,17 +10,25 @@
 export default grammar({
   name: "ferrocount",
 
-  extras: _$ => [/\s/],
+  extras: _$ => [/[ \t]/],
 
   rules: {
     source_file: $ => repeat(
       choice(
+        $._newline,
         $.date,
         $.comment,
-        $.account,
-        $.amount
+        $.posting
       )
     ),
+
+    posting: $ => seq(
+      $._indent,
+      $.account,
+      optional($.amount),
+      $._newline
+    ),
+
     date: _$ => /\d{4}[-/]\d{2}[-/]\d{2}/,
     comment: _$ => /;.*/,
 
@@ -53,6 +61,9 @@ export default grammar({
         ))
       )
     ),
-    currency: _$ => token(/[A-Z0-9]{3,12}/)
+    currency: _$ => token(/[A-Z0-9]{3,12}/),
+
+    _indent: _$ => token(prec(1, /[ ]{2}/)),
+    _newline: _$ => token(/\r?\n/),
   }
 });

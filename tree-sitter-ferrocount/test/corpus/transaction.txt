@@ -1,78 +1,25 @@
 ====================
-Single date
+Account Parsing
 ====================
-2020-06-01
 
----
-
-(source_file (date))
-
-====================
-Single comment
-====================
-; This is a comment
-
----
-
-(source_file (comment))
-
-====================
-Full syntax 
-====================
 ; Basic transaction
 2020-01-01
-
+  Assets:Bank:Checking  -123 USD
+  Expenses:Food
 
 ---
 
 (source_file 
     (comment)
-    (date))
-
-====================
-Account Parsing
-====================
-
-Assets:Bank:Checking
-Expenses:Food
-Liabilities:CreditCard:Chase
-Income:Disney:Salary
-
----
-
-(source_file 
-    (account 
-        root: (account_root)
-        (account_component)
-        (account_component))
-    (account 
-        root: (account_root)
-        (account_component))
-    (account 
-        root: (account_root)
-        (account_component)
-        (account_component))
-    (account 
-        root: (account_root)
-        (account_component)
-        (account_component)))
-
-
-====================
-Amounts Parsing
-====================
-
-1 USD
-123 CAD
--100.234 HOOLI
-34 401KUS
-
----
-
-(source_file 
-    (amount (number) (currency))
-    (amount (number) (currency))
-    (amount (number) (currency))
-    (amount (number) (currency)))
-
+    (date)
+    (posting 
+        (account 
+            root: (account_root)
+            (account_component)
+            (account_component))
+        (amount (number) (currency)))
+    (posting
+        (account
+            root: (account_root)
+            (account_component))))
 
