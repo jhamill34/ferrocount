@@ -17,7 +17,8 @@ export default grammar({
       choice(
         $.date,
         $.comment,
-        $.account
+        $.account,
+        $.amount
       )
     ),
     date: _$ => /\d{4}[-/]\d{2}[-/]\d{2}/,
@@ -36,6 +37,22 @@ export default grammar({
       'Revenue',
       'Income'
     ),
-    account_component: _$ => token(/[A-Z][a-zA-Z0-9\-]*/)
+    account_component: _$ => token(/[A-Z][a-zA-Z0-9\-]*/),
+
+    amount: $ => seq(
+      $.number,
+      $.currency
+    ),
+    number: _$ => token(
+      seq(
+        optional('-'),
+        /[0-9]+/,
+        optional(seq(
+          '.',
+          /[0-9]+/
+        ))
+      )
+    ),
+    currency: _$ => token(/[A-Z0-9]{3,12}/)
   }
 });

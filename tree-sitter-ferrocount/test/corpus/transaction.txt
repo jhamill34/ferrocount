@@ -57,3 +57,22 @@ Income:Disney:Salary
         (account_component)
         (account_component)))
 
+
+====================
+Amounts Parsing
+====================
+
+1 USD
+123 CAD
+-100.234 HOOLI
+34 401KUS
+
+---
+
+(source_file 
+    (amount (number) (currency))
+    (amount (number) (currency))
+    (amount (number) (currency))
+    (amount (number) (currency)))
+
+

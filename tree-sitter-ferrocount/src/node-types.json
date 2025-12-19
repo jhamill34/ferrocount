@@ -31,6 +31,25 @@
     "fields": {}
   },
   {
+    "type": "amount",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "currency",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "source_file",
     "named": true,
     "root": true,
@@ -41,6 +60,10 @@
       "types": [
         {
           "type": "account",
+          "named": true
+        },
+        {
+          "type": "amount",
           "named": true
         },
         {
@@ -95,7 +118,15 @@
     "named": true
   },
   {
+    "type": "currency",
+    "named": true
+  },
+  {
     "type": "date",
+    "named": true
+  },
+  {
+    "type": "number",
     "named": true
   }
 ]
