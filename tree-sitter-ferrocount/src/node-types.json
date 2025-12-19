@@ -1,5 +1,36 @@
 [
   {
+    "type": "account",
+    "named": true,
+    "fields": {
+      "root": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "account_root",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "account_component",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "account_root",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "source_file",
     "named": true,
     "root": true,
@@ -8,6 +39,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "account",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true
@@ -18,6 +53,42 @@
         }
       ]
     }
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": "Assets",
+    "named": false
+  },
+  {
+    "type": "Dividends",
+    "named": false
+  },
+  {
+    "type": "Equity",
+    "named": false
+  },
+  {
+    "type": "Expenses",
+    "named": false
+  },
+  {
+    "type": "Income",
+    "named": false
+  },
+  {
+    "type": "Liabilities",
+    "named": false
+  },
+  {
+    "type": "Revenue",
+    "named": false
+  },
+  {
+    "type": "account_component",
+    "named": true
   },
   {
     "type": "comment",

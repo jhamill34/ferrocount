@@ -28,3 +28,32 @@ Full syntax
 (source_file 
     (comment)
     (date))
+
+====================
+Account Parsing
+====================
+
+Assets:Bank:Checking
+Expenses:Food
+Liabilities:CreditCard:Chase
+Income:Disney:Salary
+
+---
+
+(source_file 
+    (account 
+        root: (account_root)
+        (account_component)
+        (account_component))
+    (account 
+        root: (account_root)
+        (account_component))
+    (account 
+        root: (account_root)
+        (account_component)
+        (account_component))
+    (account 
+        root: (account_root)
+        (account_component)
+        (account_component)))
+

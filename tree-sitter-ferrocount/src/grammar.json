@@ -14,6 +14,10 @@
           {
             "type": "SYMBOL",
             "name": "comment"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "account"
           }
         ]
       }
@@ -25,6 +29,75 @@
     "comment": {
       "type": "PATTERN",
       "value": ";.*"
+    },
+    "account": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "root",
+          "content": {
+            "type": "SYMBOL",
+            "name": "account_root"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ":"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "account_component"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "account_root": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Dividends"
+        },
+        {
+          "type": "STRING",
+          "value": "Expenses"
+        },
+        {
+          "type": "STRING",
+          "value": "Assets"
+        },
+        {
+          "type": "STRING",
+          "value": "Liabilities"
+        },
+        {
+          "type": "STRING",
+          "value": "Equity"
+        },
+        {
+          "type": "STRING",
+          "value": "Revenue"
+        },
+        {
+          "type": "STRING",
+          "value": "Income"
+        }
+      ]
+    },
+    "account_component": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[A-Z][a-zA-Z0-9\\-]*"
+      }
     }
   },
   "extras": [

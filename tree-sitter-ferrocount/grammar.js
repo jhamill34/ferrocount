@@ -17,9 +17,25 @@ export default grammar({
       choice(
         $.date,
         $.comment,
+        $.account
       )
     ),
     date: _$ => /\d{4}[-/]\d{2}[-/]\d{2}/,
-    comment: _$ => /;.*/
+    comment: _$ => /;.*/,
+
+    account: $ => seq(
+      field('root', $.account_root),
+      repeat(seq(':', $.account_component))
+    ),
+    account_root: _$ => choice(
+      'Dividends',
+      'Expenses',
+      'Assets',
+      'Liabilities',
+      'Equity',
+      'Revenue',
+      'Income'
+    ),
+    account_component: _$ => token(/[A-Z][a-zA-Z0-9\-]*/)
   }
 });

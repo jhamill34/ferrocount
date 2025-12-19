@@ -7,39 +7,75 @@
 #endif
 
 #define LANGUAGE_VERSION 15
-#define STATE_COUNT 5
-#define LARGE_STATE_COUNT 4
-#define SYMBOL_COUNT 5
+#define STATE_COUNT 11
+#define LARGE_STATE_COUNT 9
+#define SYMBOL_COUNT 17
 #define ALIAS_COUNT 0
-#define TOKEN_COUNT 3
+#define TOKEN_COUNT 12
 #define EXTERNAL_TOKEN_COUNT 0
-#define FIELD_COUNT 0
+#define FIELD_COUNT 1
 #define MAX_ALIAS_SEQUENCE_LENGTH 2
 #define MAX_RESERVED_WORD_SET_SIZE 0
-#define PRODUCTION_ID_COUNT 1
+#define PRODUCTION_ID_COUNT 2
 #define SUPERTYPE_COUNT 0
 
 enum ts_symbol_identifiers {
   sym_date = 1,
   sym_comment = 2,
-  sym_source_file = 3,
-  aux_sym_source_file_repeat1 = 4,
+  anon_sym_COLON = 3,
+  anon_sym_Dividends = 4,
+  anon_sym_Expenses = 5,
+  anon_sym_Assets = 6,
+  anon_sym_Liabilities = 7,
+  anon_sym_Equity = 8,
+  anon_sym_Revenue = 9,
+  anon_sym_Income = 10,
+  sym_account_component = 11,
+  sym_source_file = 12,
+  sym_account = 13,
+  sym_account_root = 14,
+  aux_sym_source_file_repeat1 = 15,
+  aux_sym_account_repeat1 = 16,
 };
 
 static const char * const ts_symbol_names[] = {
   [ts_builtin_sym_end] = "end",
   [sym_date] = "date",
   [sym_comment] = "comment",
+  [anon_sym_COLON] = ":",
+  [anon_sym_Dividends] = "Dividends",
+  [anon_sym_Expenses] = "Expenses",
+  [anon_sym_Assets] = "Assets",
+  [anon_sym_Liabilities] = "Liabilities",
+  [anon_sym_Equity] = "Equity",
+  [anon_sym_Revenue] = "Revenue",
+  [anon_sym_Income] = "Income",
+  [sym_account_component] = "account_component",
   [sym_source_file] = "source_file",
+  [sym_account] = "account",
+  [sym_account_root] = "account_root",
   [aux_sym_source_file_repeat1] = "source_file_repeat1",
+  [aux_sym_account_repeat1] = "account_repeat1",
 };
 
 static const TSSymbol ts_symbol_map[] = {
   [ts_builtin_sym_end] = ts_builtin_sym_end,
   [sym_date] = sym_date,
   [sym_comment] = sym_comment,
+  [anon_sym_COLON] = anon_sym_COLON,
+  [anon_sym_Dividends] = anon_sym_Dividends,
+  [anon_sym_Expenses] = anon_sym_Expenses,
+  [anon_sym_Assets] = anon_sym_Assets,
+  [anon_sym_Liabilities] = anon_sym_Liabilities,
+  [anon_sym_Equity] = anon_sym_Equity,
+  [anon_sym_Revenue] = anon_sym_Revenue,
+  [anon_sym_Income] = anon_sym_Income,
+  [sym_account_component] = sym_account_component,
   [sym_source_file] = sym_source_file,
+  [sym_account] = sym_account,
+  [sym_account_root] = sym_account_root,
   [aux_sym_source_file_repeat1] = aux_sym_source_file_repeat1,
+  [aux_sym_account_repeat1] = aux_sym_account_repeat1,
 };
 
 static const TSSymbolMetadata ts_symbol_metadata[] = {
@@ -55,7 +91,51 @@ static const TSSymbolMetadata ts_symbol_metadata[] = {
     .visible = true,
     .named = true,
   },
+  [anon_sym_COLON] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Dividends] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Expenses] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Assets] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Liabilities] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Equity] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Revenue] = {
+    .visible = true,
+    .named = false,
+  },
+  [anon_sym_Income] = {
+    .visible = true,
+    .named = false,
+  },
+  [sym_account_component] = {
+    .visible = true,
+    .named = true,
+  },
   [sym_source_file] = {
+    .visible = true,
+    .named = true,
+  },
+  [sym_account] = {
+    .visible = true,
+    .named = true,
+  },
+  [sym_account_root] = {
     .visible = true,
     .named = true,
   },
@@ -63,6 +143,28 @@ static const TSSymbolMetadata ts_symbol_metadata[] = {
     .visible = false,
     .named = false,
   },
+  [aux_sym_account_repeat1] = {
+    .visible = false,
+    .named = false,
+  },
+};
+
+enum ts_field_identifiers {
+  field_root = 1,
+};
+
+static const char * const ts_field_names[] = {
+  [0] = NULL,
+  [field_root] = "root",
+};
+
+static const TSMapSlice ts_field_map_slices[PRODUCTION_ID_COUNT] = {
+  [1] = {.index = 0, .length = 1},
+};
+
+static const TSFieldMapEntry ts_field_map_entries[] = {
+  [0] =
+    {field_root, 0},
 };
 
 static const TSSymbol ts_alias_sequences[PRODUCTION_ID_COUNT][MAX_ALIAS_SEQUENCE_LENGTH] = {
@@ -79,6 +181,12 @@ static const TSStateId ts_primary_state_ids[STATE_COUNT] = {
   [2] = 2,
   [3] = 3,
   [4] = 4,
+  [5] = 5,
+  [6] = 6,
+  [7] = 7,
+  [8] = 8,
+  [9] = 9,
+  [10] = 10,
 };
 
 static bool ts_lex(TSLexer *lexer, TSStateId state) {
@@ -86,51 +194,232 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
   eof = lexer->eof(lexer);
   switch (state) {
     case 0:
-      if (eof) ADVANCE(10);
-      if (lookahead == ';') ADVANCE(12);
+      if (eof) ADVANCE(56);
+      ADVANCE_MAP(
+        ':', 59,
+        ';', 58,
+        'A', 35,
+        'D', 15,
+        'E', 30,
+        'I', 24,
+        'L', 16,
+        'R', 10,
+      );
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') SKIP(0);
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(7);
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(53);
       END_STATE();
     case 1:
-      if (lookahead == '-' ||
-          lookahead == '/') ADVANCE(6);
+      if (lookahead == 'a') ADVANCE(2);
       END_STATE();
     case 2:
-      if (lookahead == '-' ||
-          lookahead == '/') ADVANCE(9);
+      if (lookahead == 'b') ADVANCE(18);
       END_STATE();
     case 3:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(2);
+      if (lookahead == 'c') ADVANCE(28);
       END_STATE();
     case 4:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(11);
+      if (lookahead == 'd') ADVANCE(33);
       END_STATE();
     case 5:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(3);
+      if (lookahead == 'd') ADVANCE(13);
       END_STATE();
     case 6:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(4);
+      if (lookahead == 'e') ADVANCE(39);
       END_STATE();
     case 7:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(5);
+      if (lookahead == 'e') ADVANCE(66);
       END_STATE();
     case 8:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(1);
+      if (lookahead == 'e') ADVANCE(65);
       END_STATE();
     case 9:
-      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(8);
+      if (lookahead == 'e') ADVANCE(27);
       END_STATE();
     case 10:
-      ACCEPT_TOKEN(ts_builtin_sym_end);
+      if (lookahead == 'e') ADVANCE(44);
       END_STATE();
     case 11:
-      ACCEPT_TOKEN(sym_date);
+      if (lookahead == 'e') ADVANCE(25);
       END_STATE();
     case 12:
+      if (lookahead == 'e') ADVANCE(32);
+      END_STATE();
+    case 13:
+      if (lookahead == 'e') ADVANCE(26);
+      END_STATE();
+    case 14:
+      if (lookahead == 'e') ADVANCE(34);
+      END_STATE();
+    case 15:
+      if (lookahead == 'i') ADVANCE(43);
+      END_STATE();
+    case 16:
+      if (lookahead == 'i') ADVANCE(1);
+      END_STATE();
+    case 17:
+      if (lookahead == 'i') ADVANCE(5);
+      END_STATE();
+    case 18:
+      if (lookahead == 'i') ADVANCE(22);
+      END_STATE();
+    case 19:
+      if (lookahead == 'i') ADVANCE(38);
+      END_STATE();
+    case 20:
+      if (lookahead == 'i') ADVANCE(40);
+      END_STATE();
+    case 21:
+      if (lookahead == 'i') ADVANCE(14);
+      END_STATE();
+    case 22:
+      if (lookahead == 'l') ADVANCE(20);
+      END_STATE();
+    case 23:
+      if (lookahead == 'm') ADVANCE(7);
+      END_STATE();
+    case 24:
+      if (lookahead == 'n') ADVANCE(3);
+      END_STATE();
+    case 25:
+      if (lookahead == 'n') ADVANCE(42);
+      END_STATE();
+    case 26:
+      if (lookahead == 'n') ADVANCE(4);
+      END_STATE();
+    case 27:
+      if (lookahead == 'n') ADVANCE(37);
+      END_STATE();
+    case 28:
+      if (lookahead == 'o') ADVANCE(23);
+      END_STATE();
+    case 29:
+      if (lookahead == 'p') ADVANCE(9);
+      END_STATE();
+    case 30:
+      if (lookahead == 'q') ADVANCE(41);
+      if (lookahead == 'x') ADVANCE(29);
+      END_STATE();
+    case 31:
+      if (lookahead == 's') ADVANCE(62);
+      END_STATE();
+    case 32:
+      if (lookahead == 's') ADVANCE(61);
+      END_STATE();
+    case 33:
+      if (lookahead == 's') ADVANCE(60);
+      END_STATE();
+    case 34:
+      if (lookahead == 's') ADVANCE(63);
+      END_STATE();
+    case 35:
+      if (lookahead == 's') ADVANCE(36);
+      END_STATE();
+    case 36:
+      if (lookahead == 's') ADVANCE(6);
+      END_STATE();
+    case 37:
+      if (lookahead == 's') ADVANCE(12);
+      END_STATE();
+    case 38:
+      if (lookahead == 't') ADVANCE(45);
+      END_STATE();
+    case 39:
+      if (lookahead == 't') ADVANCE(31);
+      END_STATE();
+    case 40:
+      if (lookahead == 't') ADVANCE(21);
+      END_STATE();
+    case 41:
+      if (lookahead == 'u') ADVANCE(19);
+      END_STATE();
+    case 42:
+      if (lookahead == 'u') ADVANCE(8);
+      END_STATE();
+    case 43:
+      if (lookahead == 'v') ADVANCE(17);
+      END_STATE();
+    case 44:
+      if (lookahead == 'v') ADVANCE(11);
+      END_STATE();
+    case 45:
+      if (lookahead == 'y') ADVANCE(64);
+      END_STATE();
+    case 46:
+      if (lookahead == '-' ||
+          lookahead == '/') ADVANCE(52);
+      END_STATE();
+    case 47:
+      if (lookahead == '-' ||
+          lookahead == '/') ADVANCE(55);
+      END_STATE();
+    case 48:
+      if (('\t' <= lookahead && lookahead <= '\r') ||
+          lookahead == ' ') SKIP(48);
+      if (('A' <= lookahead && lookahead <= 'Z')) ADVANCE(67);
+      END_STATE();
+    case 49:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(47);
+      END_STATE();
+    case 50:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(57);
+      END_STATE();
+    case 51:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(49);
+      END_STATE();
+    case 52:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(50);
+      END_STATE();
+    case 53:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(51);
+      END_STATE();
+    case 54:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(46);
+      END_STATE();
+    case 55:
+      if (('0' <= lookahead && lookahead <= '9')) ADVANCE(54);
+      END_STATE();
+    case 56:
+      ACCEPT_TOKEN(ts_builtin_sym_end);
+      END_STATE();
+    case 57:
+      ACCEPT_TOKEN(sym_date);
+      END_STATE();
+    case 58:
       ACCEPT_TOKEN(sym_comment);
       if (lookahead != 0 &&
-          lookahead != '\n') ADVANCE(12);
+          lookahead != '\n') ADVANCE(58);
+      END_STATE();
+    case 59:
+      ACCEPT_TOKEN(anon_sym_COLON);
+      END_STATE();
+    case 60:
+      ACCEPT_TOKEN(anon_sym_Dividends);
+      END_STATE();
+    case 61:
+      ACCEPT_TOKEN(anon_sym_Expenses);
+      END_STATE();
+    case 62:
+      ACCEPT_TOKEN(anon_sym_Assets);
+      END_STATE();
+    case 63:
+      ACCEPT_TOKEN(anon_sym_Liabilities);
+      END_STATE();
+    case 64:
+      ACCEPT_TOKEN(anon_sym_Equity);
+      END_STATE();
+    case 65:
+      ACCEPT_TOKEN(anon_sym_Revenue);
+      END_STATE();
+    case 66:
+      ACCEPT_TOKEN(anon_sym_Income);
+      END_STATE();
+    case 67:
+      ACCEPT_TOKEN(sym_account_component);
+      if (lookahead == '-' ||
+          ('0' <= lookahead && lookahead <= '9') ||
+          ('A' <= lookahead && lookahead <= 'Z') ||
+          ('a' <= lookahead && lookahead <= 'z')) ADVANCE(67);
       END_STATE();
     default:
       return false;
@@ -143,6 +432,12 @@ static const TSLexerMode ts_lex_modes[STATE_COUNT] = {
   [2] = {.lex_state = 0},
   [3] = {.lex_state = 0},
   [4] = {.lex_state = 0},
+  [5] = {.lex_state = 0},
+  [6] = {.lex_state = 0},
+  [7] = {.lex_state = 0},
+  [8] = {.lex_state = 0},
+  [9] = {.lex_state = 0},
+  [10] = {.lex_state = 48},
 };
 
 static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {
@@ -150,36 +445,143 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {
     [ts_builtin_sym_end] = ACTIONS(1),
     [sym_date] = ACTIONS(1),
     [sym_comment] = ACTIONS(1),
+    [anon_sym_COLON] = ACTIONS(1),
+    [anon_sym_Dividends] = ACTIONS(1),
+    [anon_sym_Expenses] = ACTIONS(1),
+    [anon_sym_Assets] = ACTIONS(1),
+    [anon_sym_Liabilities] = ACTIONS(1),
+    [anon_sym_Equity] = ACTIONS(1),
+    [anon_sym_Revenue] = ACTIONS(1),
+    [anon_sym_Income] = ACTIONS(1),
   },
   [STATE(1)] = {
-    [sym_source_file] = STATE(4),
+    [sym_source_file] = STATE(9),
+    [sym_account] = STATE(2),
+    [sym_account_root] = STATE(4),
     [aux_sym_source_file_repeat1] = STATE(2),
     [ts_builtin_sym_end] = ACTIONS(3),
     [sym_date] = ACTIONS(5),
     [sym_comment] = ACTIONS(5),
+    [anon_sym_Dividends] = ACTIONS(7),
+    [anon_sym_Expenses] = ACTIONS(7),
+    [anon_sym_Assets] = ACTIONS(7),
+    [anon_sym_Liabilities] = ACTIONS(7),
+    [anon_sym_Equity] = ACTIONS(7),
+    [anon_sym_Revenue] = ACTIONS(7),
+    [anon_sym_Income] = ACTIONS(7),
   },
   [STATE(2)] = {
+    [sym_account] = STATE(3),
+    [sym_account_root] = STATE(4),
     [aux_sym_source_file_repeat1] = STATE(3),
-    [ts_builtin_sym_end] = ACTIONS(7),
-    [sym_date] = ACTIONS(9),
-    [sym_comment] = ACTIONS(9),
+    [ts_builtin_sym_end] = ACTIONS(9),
+    [sym_date] = ACTIONS(11),
+    [sym_comment] = ACTIONS(11),
+    [anon_sym_Dividends] = ACTIONS(7),
+    [anon_sym_Expenses] = ACTIONS(7),
+    [anon_sym_Assets] = ACTIONS(7),
+    [anon_sym_Liabilities] = ACTIONS(7),
+    [anon_sym_Equity] = ACTIONS(7),
+    [anon_sym_Revenue] = ACTIONS(7),
+    [anon_sym_Income] = ACTIONS(7),
   },
   [STATE(3)] = {
+    [sym_account] = STATE(3),
+    [sym_account_root] = STATE(4),
     [aux_sym_source_file_repeat1] = STATE(3),
-    [ts_builtin_sym_end] = ACTIONS(11),
-    [sym_date] = ACTIONS(13),
-    [sym_comment] = ACTIONS(13),
+    [ts_builtin_sym_end] = ACTIONS(13),
+    [sym_date] = ACTIONS(15),
+    [sym_comment] = ACTIONS(15),
+    [anon_sym_Dividends] = ACTIONS(18),
+    [anon_sym_Expenses] = ACTIONS(18),
+    [anon_sym_Assets] = ACTIONS(18),
+    [anon_sym_Liabilities] = ACTIONS(18),
+    [anon_sym_Equity] = ACTIONS(18),
+    [anon_sym_Revenue] = ACTIONS(18),
+    [anon_sym_Income] = ACTIONS(18),
+  },
+  [STATE(4)] = {
+    [aux_sym_account_repeat1] = STATE(5),
+    [ts_builtin_sym_end] = ACTIONS(21),
+    [sym_date] = ACTIONS(21),
+    [sym_comment] = ACTIONS(21),
+    [anon_sym_COLON] = ACTIONS(23),
+    [anon_sym_Dividends] = ACTIONS(21),
+    [anon_sym_Expenses] = ACTIONS(21),
+    [anon_sym_Assets] = ACTIONS(21),
+    [anon_sym_Liabilities] = ACTIONS(21),
+    [anon_sym_Equity] = ACTIONS(21),
+    [anon_sym_Revenue] = ACTIONS(21),
+    [anon_sym_Income] = ACTIONS(21),
+  },
+  [STATE(5)] = {
+    [aux_sym_account_repeat1] = STATE(6),
+    [ts_builtin_sym_end] = ACTIONS(25),
+    [sym_date] = ACTIONS(25),
+    [sym_comment] = ACTIONS(25),
+    [anon_sym_COLON] = ACTIONS(23),
+    [anon_sym_Dividends] = ACTIONS(25),
+    [anon_sym_Expenses] = ACTIONS(25),
+    [anon_sym_Assets] = ACTIONS(25),
+    [anon_sym_Liabilities] = ACTIONS(25),
+    [anon_sym_Equity] = ACTIONS(25),
+    [anon_sym_Revenue] = ACTIONS(25),
+    [anon_sym_Income] = ACTIONS(25),
+  },
+  [STATE(6)] = {
+    [aux_sym_account_repeat1] = STATE(6),
+    [ts_builtin_sym_end] = ACTIONS(27),
+    [sym_date] = ACTIONS(27),
+    [sym_comment] = ACTIONS(27),
+    [anon_sym_COLON] = ACTIONS(29),
+    [anon_sym_Dividends] = ACTIONS(27),
+    [anon_sym_Expenses] = ACTIONS(27),
+    [anon_sym_Assets] = ACTIONS(27),
+    [anon_sym_Liabilities] = ACTIONS(27),
+    [anon_sym_Equity] = ACTIONS(27),
+    [anon_sym_Revenue] = ACTIONS(27),
+    [anon_sym_Income] = ACTIONS(27),
+  },
+  [STATE(7)] = {
+    [ts_builtin_sym_end] = ACTIONS(32),
+    [sym_date] = ACTIONS(32),
+    [sym_comment] = ACTIONS(32),
+    [anon_sym_COLON] = ACTIONS(32),
+    [anon_sym_Dividends] = ACTIONS(32),
+    [anon_sym_Expenses] = ACTIONS(32),
+    [anon_sym_Assets] = ACTIONS(32),
+    [anon_sym_Liabilities] = ACTIONS(32),
+    [anon_sym_Equity] = ACTIONS(32),
+    [anon_sym_Revenue] = ACTIONS(32),
+    [anon_sym_Income] = ACTIONS(32),
+  },
+  [STATE(8)] = {
+    [ts_builtin_sym_end] = ACTIONS(27),
+    [sym_date] = ACTIONS(27),
+    [sym_comment] = ACTIONS(27),
+    [anon_sym_COLON] = ACTIONS(27),
+    [anon_sym_Dividends] = ACTIONS(27),
+    [anon_sym_Expenses] = ACTIONS(27),
+    [anon_sym_Assets] = ACTIONS(27),
+    [anon_sym_Liabilities] = ACTIONS(27),
+    [anon_sym_Equity] = ACTIONS(27),
+    [anon_sym_Revenue] = ACTIONS(27),
+    [anon_sym_Income] = ACTIONS(27),
   },
 };
 
 static const uint16_t ts_small_parse_table[] = {
   [0] = 1,
-    ACTIONS(16), 1,
+    ACTIONS(34), 1,
       ts_builtin_sym_end,
+  [4] = 1,
+    ACTIONS(36), 1,
+      sym_account_component,
 };
 
 static const uint32_t ts_small_parse_table_map[] = {
-  [SMALL_STATE(4)] = 0,
+  [SMALL_STATE(9)] = 0,
+  [SMALL_STATE(10)] = 4,
 };
 
 static const TSParseActionEntry ts_parse_actions[] = {
@@ -187,11 +589,20 @@ static const TSParseActionEntry ts_parse_actions[] = {
   [1] = {.entry = {.count = 1, .reusable = false}}, RECOVER(),
   [3] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 0, 0, 0),
   [5] = {.entry = {.count = 1, .reusable = true}}, SHIFT(2),
-  [7] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 1, 0, 0),
-  [9] = {.entry = {.count = 1, .reusable = true}}, SHIFT(3),
-  [11] = {.entry = {.count = 1, .reusable = true}}, REDUCE(aux_sym_source_file_repeat1, 2, 0, 0),
-  [13] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_source_file_repeat1, 2, 0, 0), SHIFT_REPEAT(3),
-  [16] = {.entry = {.count = 1, .reusable = true}},  ACCEPT_INPUT(),
+  [7] = {.entry = {.count = 1, .reusable = true}}, SHIFT(7),
+  [9] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 1, 0, 0),
+  [11] = {.entry = {.count = 1, .reusable = true}}, SHIFT(3),
+  [13] = {.entry = {.count = 1, .reusable = true}}, REDUCE(aux_sym_source_file_repeat1, 2, 0, 0),
+  [15] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_source_file_repeat1, 2, 0, 0), SHIFT_REPEAT(3),
+  [18] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_source_file_repeat1, 2, 0, 0), SHIFT_REPEAT(7),
+  [21] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_account, 1, 0, 1),
+  [23] = {.entry = {.count = 1, .reusable = true}}, SHIFT(10),
+  [25] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_account, 2, 0, 1),
+  [27] = {.entry = {.count = 1, .reusable = true}}, REDUCE(aux_sym_account_repeat1, 2, 0, 0),
+  [29] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_account_repeat1, 2, 0, 0), SHIFT_REPEAT(10),
+  [32] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_account_root, 1, 0, 0),
+  [34] = {.entry = {.count = 1, .reusable = true}},  ACCEPT_INPUT(),
+  [36] = {.entry = {.count = 1, .reusable = true}}, SHIFT(8),
 };
 
 #ifdef __cplusplus
@@ -223,6 +634,9 @@ TS_PUBLIC const TSLanguage *tree_sitter_ferrocount(void) {
     .small_parse_table_map = ts_small_parse_table_map,
     .parse_actions = ts_parse_actions,
     .symbol_names = ts_symbol_names,
+    .field_names = ts_field_names,
+    .field_map_slices = ts_field_map_slices,
+    .field_map_entries = ts_field_map_entries,
     .symbol_metadata = ts_symbol_metadata,
     .public_symbol_map = ts_symbol_map,
     .alias_map = ts_non_terminal_alias_map,
