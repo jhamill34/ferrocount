@@ -1,25 +1,297 @@
 ====================
-Account Parsing
+Basic Transaction
 ====================
 
 ; Basic transaction
-2020-01-01
+2020-01-01 * "Grocery shopping"
   Assets:Bank:Checking  -123 USD
   Expenses:Food
 
 ---
 
-(source_file 
+(source_file
     (comment)
-    (date)
-    (posting 
-        (account 
+    (transaction
+        (date)
+        flag: (txn_flag)
+        narration: (txn_string)
+        (posting
+            (account
+                root: (account_root)
+                (account_component)
+                (account_component))
+            (amount (number) (currency)))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)))))
+
+====================
+Transaction with Payee and Tags
+====================
+
+2020-01-01 * "Walmart" "Grocery shopping" #food #shopping
+  Assets:Bank:Checking  -50.00 USD
+  Expenses:Food
+
+---
+
+(source_file
+    (transaction
+        (date)
+        flag: (txn_flag)
+        payee: (txn_string)
+        narration: (txn_string)
+        (tags_and_links (tag) (tag))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)
+                (account_component))
+            (amount (number) (currency)))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)))))
+
+====================
+Transaction with Metadata
+====================
+
+2020-01-01 * "Payment"
+  invoice: "INV-123"
+  Assets:Bank:Checking  -100 USD
+  Expenses:Business
+
+---
+
+(source_file
+    (transaction
+        (date)
+        flag: (txn_flag)
+        narration: (txn_string)
+        (metadata
+            (metadata_key)
+            (metadata_value (txn_string)))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)
+                (account_component))
+            (amount (number) (currency)))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)))))
+
+====================
+Transaction with Cost and Price
+====================
+
+2020-01-01 * "Stock purchase"
+  Assets:Investments  10 AAPL {150 USD} @ 155 USD
+  Assets:Bank:Checking
+
+---
+
+(source_file
+    (transaction
+        (date)
+        flag: (txn_flag)
+        narration: (txn_string)
+        (posting
+            (account
+                root: (account_root)
+                (account_component))
+            (amount (number) (currency))
+            (cost_spec
+                (cost_comp_list
+                    (cost_comp (amount (number) (currency)))))
+            (price_annotation (amount (number) (currency))))
+        (posting
+            (account
+                root: (account_root)
+                (account_component)
+                (account_component)))))
+
+====================
+Open Account
+====================
+
+2020-01-01 open Assets:Bank:Checking USD,EUR "STRICT"
+
+---
+
+(source_file
+    (open
+        (date)
+        (account
             root: (account_root)
             (account_component)
             (account_component))
-        (amount (number) (currency)))
-    (posting
+        (currency_list (currency) (currency))
+        (booking_method)))
+
+====================
+Close Account
+====================
+
+2020-12-31 close Assets:Bank:Checking
+
+---
+
+(source_file
+    (close
+        (date)
         (account
             root: (account_root)
+            (account_component)
             (account_component))))
+
+====================
+Balance Assertion
+====================
+
+2020-01-01 balance Assets:Bank:Checking 1000.00 USD
+
+---
+
+(source_file
+    (balance
+        (date)
+        (account
+            root: (account_root)
+            (account_component)
+            (account_component))
+        (amount (number) (currency))))
+
+====================
+Pad Directive
+====================
+
+2020-01-01 pad Assets:Bank:Checking Equity:Opening-Balances
+
+---
+
+(source_file
+    (pad
+        (date)
+        account: (account
+            root: (account_root)
+            (account_component)
+            (account_component))
+        source: (account
+            root: (account_root)
+            (account_component))))
+
+====================
+Price Directive
+====================
+
+2020-01-01 price USD 1.20 EUR
+
+---
+
+(source_file
+    (price
+        (date)
+        (currency)
+        (amount (number) (currency))))
+
+====================
+Commodity Directive
+====================
+
+2020-01-01 commodity USD
+
+---
+
+(source_file
+    (commodity
+        (date)
+        (currency)))
+
+====================
+Note Directive
+====================
+
+2020-01-01 note Assets:Bank:Checking "Account opened today"
+
+---
+
+(source_file
+    (note
+        (date)
+        (account
+            root: (account_root)
+            (account_component)
+            (account_component))
+        (txn_string)))
+
+====================
+Document Directive
+====================
+
+2020-01-01 document Assets:Bank:Checking "/path/to/statement.pdf"
+
+---
+
+(source_file
+    (document
+        (date)
+        (account
+            root: (account_root)
+            (account_component)
+            (account_component))
+        (filename)))
+
+====================
+Option Directive
+====================
+
+option "title" "My Ledger"
+
+---
+
+(source_file
+    (option
+        (txn_string)
+        (txn_string)))
+
+====================
+Include Directive
+====================
+
+include "accounts.bean"
+
+---
+
+(source_file
+    (include
+        (filename)))
+
+====================
+Plugin Directive
+====================
+
+plugin "beancount.plugins.auto_accounts"
+
+---
+
+(source_file
+    (plugin
+        (txn_string)))
+
+====================
+Tag Stack
+====================
+
+pushtag #trip
+poptag #trip
+
+---
+
+(source_file
+    (pushtag (tag))
+    (poptag (tag)))
 
