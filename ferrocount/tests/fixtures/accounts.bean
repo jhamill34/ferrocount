@@ -1,0 +1,8 @@
+; Account definitions to be included
+
+2020-01-01 open Assets:Bank:Checking USD
+2020-01-01 open Assets:Bank:Savings USD
+2020-01-01 open Expenses:Groceries
+2020-01-01 open Expenses:Rent
+2020-01-01 open Income:Salary
+2020-01-01 open Equity:Opening-Balances

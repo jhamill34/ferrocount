@@ -1,0 +1,26 @@
+; Multi-currency accounting test
+
+2020-01-01 open Assets:Bank:USD USD
+2020-01-01 open Assets:Bank:EUR EUR
+2020-01-01 open Expenses:Travel
+2020-01-01 open Equity:Opening-Balances
+
+; Opening balances in different currencies
+2020-01-02 * "Opening balance USD"
+  Assets:Bank:USD  1000.00 USD
+  Equity:Opening-Balances
+
+2020-01-02 * "Opening balance EUR"
+  Assets:Bank:EUR  500.00 EUR
+  Equity:Opening-Balances
+
+; Balance assertions
+2020-01-02 balance Assets:Bank:USD  1000.00 USD
+2020-01-02 balance Assets:Bank:EUR  500.00 EUR
+
+; Travel expense in EUR
+2020-01-15 * "Hotel in Paris"
+  Assets:Bank:EUR  -120.00 EUR
+  Expenses:Travel
+
+2020-01-15 balance Assets:Bank:EUR  380.00 EUR

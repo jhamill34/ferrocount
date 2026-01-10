@@ -1,0 +1,18 @@
+[package]
+name = "ferrocount"
+version = "0.1.0"
+edition = "2021"
+authors = ["Joshua Hamill <joshrasmussen34@gmail.com>"]
+license = "MIT"
+description = "A double-entry accounting engine for ferrocount/beancount files"
+
+[dependencies]
+tree-sitter-ferrocount = { path = "../tree-sitter-ferrocount" }
+tree-sitter = "0.25.10"
+chrono = "0.4"
+rust_decimal = "1.33"
+thiserror = "2.0"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+tempfile = "3.8"

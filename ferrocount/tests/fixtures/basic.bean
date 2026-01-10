@@ -1,0 +1,28 @@
+; Basic ferrocount test file
+; This file tests simple transactions and balance assertions
+
+2020-01-01 open Assets:Bank:Checking USD
+2020-01-01 open Expenses:Groceries
+2020-01-01 open Income:Salary
+2020-01-01 open Equity:Opening-Balances
+
+; Initial balance
+2020-01-02 * "Opening balance"
+  Assets:Bank:Checking  1000.00 USD
+  Equity:Opening-Balances
+
+; Check the balance
+2020-01-02 balance Assets:Bank:Checking  1000.00 USD
+
+; Receive salary
+2020-01-15 * "Acme Corp" "January salary"
+  Assets:Bank:Checking  3000.00 USD
+  Income:Salary
+
+; Buy groceries
+2020-01-20 * "Whole Foods" "Weekly groceries"
+  Assets:Bank:Checking  -150.50 USD
+  Expenses:Groceries
+
+; Balance assertion
+2020-01-20 balance Assets:Bank:Checking  3849.50 USD

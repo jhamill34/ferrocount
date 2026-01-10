@@ -1,0 +1,16 @@
+[package]
+name = "ferrocount-cli"
+version = "0.1.0"
+edition = "2021"
+authors = ["Joshua Hamill <joshrasmussen34@gmail.com>"]
+license = "MIT"
+description = "CLI tool for ferrocount accounting files"
+
+[[bin]]
+name = "ferrocount"
+path = "src/main.rs"
+
+[dependencies]
+ferrocount = { path = "../ferrocount" }
+clap = { version = "4.5", features = ["derive"] }
+chrono = "0.4"

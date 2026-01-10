@@ -1,0 +1,15 @@
+; Test file that demonstrates includes
+
+option "title" "Test Ledger with Includes"
+
+include "accounts.bean"
+
+2020-02-01 * "Opening balance"
+  Assets:Bank:Checking  2000.00 USD
+  Equity:Opening-Balances
+
+2020-02-05 * "Rent payment"
+  Assets:Bank:Checking  -1200.00 USD
+  Expenses:Rent
+
+2020-02-05 balance Assets:Bank:Checking  800.00 USD
