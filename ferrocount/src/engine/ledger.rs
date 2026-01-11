@@ -23,6 +23,21 @@ pub struct Lot {
     pub label: Option<String>,
 }
 
+/// Helper structure to track consumption of a specific lot
+#[derive(Debug, Clone)]
+pub(crate) struct LotConsumption {
+    pub lot_index: usize,
+    pub amount_consumed: Number,
+    pub cost_basis: Amount,
+}
+
+/// Result of lot selection algorithm
+#[derive(Debug, Clone)]
+pub(crate) struct LotSelectionResult {
+    pub consumptions: Vec<LotConsumption>,
+    pub total_cost_basis: Amount,
+}
+
 pub struct AccountRegistry {
     accounts: HashMap<Account, AccountInfo>,
 }

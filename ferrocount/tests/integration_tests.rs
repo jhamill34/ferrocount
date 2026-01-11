@@ -188,3 +188,91 @@ fn test_tags_and_links() {
         panic!("Expected transaction directive");
     }
 }
+
+#[test]
+fn test_fifo_booking() {
+    let path = PathBuf::from("tests/fixtures/fifo_test.bean");
+    let ledger = load_ledger(&path).expect("Failed to load FIFO test ledger");
+
+    // Check that we have 5 shares remaining after selling 15
+    let stock_account = Account::new(vec![
+        "Assets".to_string(),
+        "Stock".to_string(),
+        "AAPL".to_string(),
+    ]);
+
+    let balance = ledger.get_balance(&stock_account);
+    let aapl = Currency::new("AAPL");
+    let amount = balance.get(&aapl).expect("Should have AAPL balance");
+    assert_eq!(
+        *amount,
+        Decimal::from_str("5").unwrap(),
+        "Should have 5 AAPL remaining after FIFO sale"
+    );
+}
+
+#[test]
+fn test_lifo_booking() {
+    let path = PathBuf::from("tests/fixtures/lifo_test.bean");
+    let ledger = load_ledger(&path).expect("Failed to load LIFO test ledger");
+
+    // Check that we have 5 shares remaining after selling 15
+    let stock_account = Account::new(vec![
+        "Assets".to_string(),
+        "Stock".to_string(),
+        "AAPL".to_string(),
+    ]);
+
+    let balance = ledger.get_balance(&stock_account);
+    let aapl = Currency::new("AAPL");
+    let amount = balance.get(&aapl).expect("Should have AAPL balance");
+    assert_eq!(
+        *amount,
+        Decimal::from_str("5").unwrap(),
+        "Should have 5 AAPL remaining after LIFO sale"
+    );
+}
+
+#[test]
+fn test_average_booking() {
+    let path = PathBuf::from("tests/fixtures/average_test.bean");
+    let ledger = load_ledger(&path).expect("Failed to load AVERAGE test ledger");
+
+    // Check that we have 5 shares remaining after selling 15
+    let stock_account = Account::new(vec![
+        "Assets".to_string(),
+        "Stock".to_string(),
+        "AAPL".to_string(),
+    ]);
+
+    let balance = ledger.get_balance(&stock_account);
+    let aapl = Currency::new("AAPL");
+    let amount = balance.get(&aapl).expect("Should have AAPL balance");
+    assert_eq!(
+        *amount,
+        Decimal::from_str("5").unwrap(),
+        "Should have 5 AAPL remaining after AVERAGE sale"
+    );
+}
+
+#[test]
+fn test_strict_booking() {
+    let path = PathBuf::from("tests/fixtures/strict_test.bean");
+    let ledger = load_ledger(&path).expect("Failed to load STRICT test ledger");
+
+    // Check that we have 5 shares remaining after selling specific lots
+    let stock_account = Account::new(vec![
+        "Assets".to_string(),
+        "Stock".to_string(),
+        "AAPL".to_string(),
+    ]);
+
+    let balance = ledger.get_balance(&stock_account);
+    let aapl = Currency::new("AAPL");
+    let amount = balance.get(&aapl).expect("Should have AAPL balance");
+    assert_eq!(
+        *amount,
+        Decimal::from_str("5").unwrap(),
+        "Should have 5 AAPL remaining after STRICT sales"
+    );
+}

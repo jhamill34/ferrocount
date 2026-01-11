@@ -1,0 +1,32 @@
+; FIFO (First-In-First-Out) booking method test
+; Oldest lots should be sold first
+
+2020-01-01 open Assets:Stock:AAPL AAPL "FIFO"
+2020-01-01 open Assets:Cash USD
+2020-01-01 open Equity:Opening-Balances
+2020-01-01 open Income:Capital-Gains
+
+; Buy first lot - 10 shares at $100 each
+2020-01-10 * "Buy AAPL lot 1"
+  Assets:Stock:AAPL  10 AAPL {100.00 USD}
+  Assets:Cash  -1000.00 USD
+
+; Buy second lot - 10 shares at $110 each
+2020-02-10 * "Buy AAPL lot 2"
+  Assets:Stock:AAPL  10 AAPL {110.00 USD}
+  Assets:Cash  -1100.00 USD
+
+; Check we have 20 shares total
+2020-02-10 balance Assets:Stock:AAPL  20 AAPL
+
+; Sell 15 shares at $110 each - FIFO should use lot 1 first (10 @ $100) then lot 2 (5 @ $110)
+; Total cost basis should be: 10*100 + 5*110 = 1550
+; Sale proceeds: 15 * 110 = 1650
+; Capital gain: 1650 - 1550 = 100
+2020-03-10 * "Sell AAPL - FIFO should use oldest first"
+  Assets:Stock:AAPL  -15 AAPL @ 110.00 USD
+  Assets:Cash  1650.00 USD
+  Income:Capital-Gains
+
+; Check we have 5 shares remaining (from lot 2)
+2020-03-10 balance Assets:Stock:AAPL  5 AAPL

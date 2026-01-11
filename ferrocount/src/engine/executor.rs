@@ -3,7 +3,8 @@ use std::collections::HashMap;
 use crate::error::{ExecutionError, ValidationError};
 use crate::types::*;
 
-use super::ledger::{AccountInfo, Ledger, Lot};
+use super::ledger::{AccountInfo, Ledger, Lot, LotConsumption, LotSelectionResult};
+use rust_decimal::Decimal;
 
 pub struct DirectiveExecutor<'a> {
     ledger: &'a mut Ledger,
@@ -258,12 +259,47 @@ impl<'a> DirectiveExecutor<'a> {
         }
 
         if let Some(idx) = missing_idx {
-            // Calculate the sum of all other postings
+            // Calculate the sum of all other postings (using price/cost-converted values when available)
             let mut balance = Balance::new();
             for (i, posting) in postings.iter().enumerate() {
                 if i != idx {
                     if let Some(ref amount) = posting.amount {
-                        balance.add(amount);
+                        // Determine what value to use for balancing (same logic as validate_transaction_balance)
+                        let balance_amount = if let Some(ref cost_spec) = posting.cost {
+                            // Cost specification ({}) - use cost for balancing
+                            if let Some(ref cost_amount) = cost_spec.amount {
+                                if cost_spec.total {
+                                    // Total cost {{}}
+                                    cost_amount.clone()
+                                } else {
+                                    // Per-unit cost {}
+                                    Amount::new(
+                                        amount.number * cost_amount.number,
+                                        cost_amount.currency.clone(),
+                                    )
+                                }
+                            } else {
+                                // Cost spec without amount - use original amount
+                                amount.clone()
+                            }
+                        } else if let Some(ref price_spec) = posting.price {
+                            // Price annotation (@) - use price for balancing
+                            if price_spec.total {
+                                // Total price (@@)
+                                price_spec.amount.clone()
+                            } else {
+                                // Per-unit price (@)
+                                Amount::new(
+                                    amount.number * price_spec.amount.number,
+                                    price_spec.amount.currency.clone(),
+                                )
+                            }
+                        } else {
+                            // No cost or price annotation, use the amount directly
+                            amount.clone()
+                        };
+
+                        balance.add(&balance_amount);
                     }
                 }
             }
@@ -287,7 +323,42 @@ impl<'a> DirectiveExecutor<'a> {
 
         for posting in postings {
             if let Some(ref amount) = posting.amount {
-                balance.add(amount);
+                // Determine what value to use for balancing
+                let balance_amount = if let Some(ref cost_spec) = posting.cost {
+                    // Cost specification ({}) - use cost for balancing
+                    if let Some(ref cost_amount) = cost_spec.amount {
+                        if cost_spec.total {
+                            // Total cost {{}}
+                            cost_amount.clone()
+                        } else {
+                            // Per-unit cost {}
+                            Amount::new(
+                                amount.number * cost_amount.number,
+                                cost_amount.currency.clone(),
+                            )
+                        }
+                    } else {
+                        // Cost spec without amount - use original amount
+                        amount.clone()
+                    }
+                } else if let Some(ref price_spec) = posting.price {
+                    // Price annotation (@) - use price for balancing
+                    if price_spec.total {
+                        // Total price (@@)
+                        price_spec.amount.clone()
+                    } else {
+                        // Per-unit price (@)
+                        Amount::new(
+                            amount.number * price_spec.amount.number,
+                            price_spec.amount.currency.clone(),
+                        )
+                    }
+                } else {
+                    // No cost or price annotation, use the amount directly
+                    amount.clone()
+                };
+
+                balance.add(&balance_amount);
             }
         }
 
@@ -305,6 +376,19 @@ impl<'a> DirectiveExecutor<'a> {
         cost_spec: &CostSpec,
         date: Date,
     ) -> Result<(), ExecutionError> {
+        // Get account's booking method (default to STRICT if not specified)
+        let booking_method = self
+            .ledger
+            .accounts
+            .get(account)
+            .map(|info| info.booking_method.clone())
+            .unwrap_or(BookingMethod::Strict);
+
+        // Skip inventory tracking for NONE method
+        if booking_method == BookingMethod::None {
+            return Ok(());
+        }
+
         if amount.is_positive() {
             // Buying - add to inventory
             if let Some(ref cost_amount) = cost_spec.amount {
@@ -332,11 +416,348 @@ impl<'a> DirectiveExecutor<'a> {
                     .push(lot);
             }
         } else {
-            // Selling - remove from inventory
-            // This would require implementing lot selection based on booking method
-            // For now, we'll skip the detailed lot tracking for sales
+            // Selling - remove from inventory using lot selection
+            let sell_amount = Amount::new(amount.number.abs(), amount.currency.clone());
+
+            // Get current inventory for this account
+            let lots = self
+                .ledger
+                .inventory
+                .get_mut(account)
+                .ok_or_else(|| ExecutionError::InsufficientInventory {
+                    account: account.to_string(),
+                    currency: amount.currency.clone(),
+                    needed: sell_amount.number,
+                    available: Decimal::ZERO,
+                })?;
+
+            // Select lots based on booking method
+            let selection = match booking_method {
+                BookingMethod::Fifo => Self::select_lots_fifo(lots, &sell_amount, account)?,
+                BookingMethod::Lifo => Self::select_lots_lifo(lots, &sell_amount, account)?,
+                BookingMethod::Average => Self::select_lots_average(lots, &sell_amount, account)?,
+                BookingMethod::Strict => {
+                    Self::select_lots_strict(lots, &sell_amount, cost_spec, account)?
+                }
+                BookingMethod::None => unreachable!(), // Already handled above
+            };
+
+            // Apply the lot consumption (inlined to avoid borrow issues)
+            let mut consumptions = selection.consumptions;
+            consumptions.sort_by_key(|c| std::cmp::Reverse(c.lot_index));
+            let epsilon = Decimal::new(1, 10); // 0.0000000001
+
+            for consumption in consumptions {
+                if consumption.lot_index < lots.len() {
+                    lots[consumption.lot_index].amount -= consumption.amount_consumed;
+
+                    // Remove lots that are fully consumed (within rounding tolerance)
+                    if lots[consumption.lot_index].amount < epsilon {
+                        lots.remove(consumption.lot_index);
+                    }
+                }
+            }
         }
 
         Ok(())
+    }
+
+    /// Select lots using FIFO (First-In-First-Out) method
+    fn select_lots_fifo(
+        lots: &[Lot],
+        sell_amount: &Amount,
+        account: &Account,
+    ) -> Result<LotSelectionResult, ExecutionError> {
+        // Filter lots for matching currency
+        let mut matching_lots: Vec<_> = lots
+            .iter()
+            .enumerate()
+            .filter(|(_, lot)| lot.currency == sell_amount.currency)
+            .collect();
+
+        // Check if we have enough inventory
+        let total_available: Decimal = matching_lots
+            .iter()
+            .map(|(_, lot)| lot.amount)
+            .sum();
+
+        if total_available < sell_amount.number {
+            return Err(ExecutionError::InsufficientInventory {
+                account: account.to_string(),
+                currency: sell_amount.currency.clone(),
+                needed: sell_amount.number,
+                available: total_available,
+            });
+        }
+
+        // Sort by acquisition date (FIFO - oldest first)
+        matching_lots.sort_by_key(|(_, lot)| lot.acquisition_date);
+
+        // Consume lots
+        let mut consumptions = Vec::new();
+        let mut remaining = sell_amount.number;
+        let mut total_cost = Decimal::ZERO;
+
+        for (idx, lot) in matching_lots {
+            if remaining.is_zero() {
+                break;
+            }
+
+            let consume_amount = remaining.min(lot.amount);
+            let cost_for_this = consume_amount * lot.cost.number;
+
+            consumptions.push(LotConsumption {
+                lot_index: idx,
+                amount_consumed: consume_amount,
+                cost_basis: Amount::new(cost_for_this, lot.cost.currency.clone()),
+            });
+
+            remaining -= consume_amount;
+            total_cost += cost_for_this;
+        }
+
+        Ok(LotSelectionResult {
+            consumptions,
+            total_cost_basis: Amount::new(total_cost, sell_amount.currency.clone()),
+        })
+    }
+
+    /// Select lots using LIFO (Last-In-First-Out) method
+    fn select_lots_lifo(
+        lots: &[Lot],
+        sell_amount: &Amount,
+        account: &Account,
+    ) -> Result<LotSelectionResult, ExecutionError> {
+        // Filter lots for matching currency
+        let mut matching_lots: Vec<_> = lots
+            .iter()
+            .enumerate()
+            .filter(|(_, lot)| lot.currency == sell_amount.currency)
+            .collect();
+
+        // Check if we have enough inventory
+        let total_available: Decimal = matching_lots
+            .iter()
+            .map(|(_, lot)| lot.amount)
+            .sum();
+
+        if total_available < sell_amount.number {
+            return Err(ExecutionError::InsufficientInventory {
+                account: account.to_string(),
+                currency: sell_amount.currency.clone(),
+                needed: sell_amount.number,
+                available: total_available,
+            });
+        }
+
+        // Sort by acquisition date (LIFO - newest first)
+        matching_lots.sort_by_key(|(_, lot)| std::cmp::Reverse(lot.acquisition_date));
+
+        // Consume lots
+        let mut consumptions = Vec::new();
+        let mut remaining = sell_amount.number;
+        let mut total_cost = Decimal::ZERO;
+
+        for (idx, lot) in matching_lots {
+            if remaining.is_zero() {
+                break;
+            }
+
+            let consume_amount = remaining.min(lot.amount);
+            let cost_for_this = consume_amount * lot.cost.number;
+
+            consumptions.push(LotConsumption {
+                lot_index: idx,
+                amount_consumed: consume_amount,
+                cost_basis: Amount::new(cost_for_this, lot.cost.currency.clone()),
+            });
+
+            remaining -= consume_amount;
+            total_cost += cost_for_this;
+        }
+
+        Ok(LotSelectionResult {
+            consumptions,
+            total_cost_basis: Amount::new(total_cost, sell_amount.currency.clone()),
+        })
+    }
+
+    /// Select lots using STRICT method (requires exact cost specification)
+    fn select_lots_strict(
+        lots: &[Lot],
+        sell_amount: &Amount,
+        cost_spec: &CostSpec,
+        account: &Account,
+    ) -> Result<LotSelectionResult, ExecutionError> {
+        // STRICT mode requires cost specification
+        let required_cost = cost_spec.amount.as_ref().ok_or_else(|| {
+            ExecutionError::StrictRequiresCost {
+                account: account.to_string(),
+            }
+        })?;
+
+        // Calculate per-unit cost from spec
+        let per_unit_cost = if cost_spec.total {
+            required_cost.number / sell_amount.number
+        } else {
+            required_cost.number
+        };
+
+        // Tolerance for decimal comparison (1e-10)
+        let epsilon = Decimal::new(1, 10); // 0.0000000001
+
+        // Filter lots for matching currency and cost
+        let mut matching_lots: Vec<_> = lots
+            .iter()
+            .enumerate()
+            .filter(|(_, lot)| {
+                lot.currency == sell_amount.currency
+                    && (lot.cost.number - per_unit_cost).abs() < epsilon
+                    && lot.cost.currency == required_cost.currency
+            })
+            .collect();
+
+        // Further filter by label if specified
+        if let Some(ref label) = cost_spec.label {
+            matching_lots.retain(|(_, lot)| lot.label.as_ref() == Some(label));
+        }
+
+        // Further filter by date if specified
+        if let Some(date) = cost_spec.date {
+            matching_lots.retain(|(_, lot)| lot.acquisition_date == date);
+        }
+
+        // Check for matches
+        if matching_lots.is_empty() {
+            return Err(ExecutionError::NoMatchingLots {
+                account: account.to_string(),
+                cost: required_cost.clone(),
+            });
+        }
+
+        // Check total available in matching lots
+        let total_available: Decimal = matching_lots
+            .iter()
+            .map(|(_, lot)| lot.amount)
+            .sum();
+
+        if total_available < sell_amount.number {
+            return Err(ExecutionError::InsufficientInventory {
+                account: account.to_string(),
+                currency: sell_amount.currency.clone(),
+                needed: sell_amount.number,
+                available: total_available,
+            });
+        }
+
+        // Use FIFO as tiebreaker for multiple matching lots
+        matching_lots.sort_by_key(|(_, lot)| lot.acquisition_date);
+
+        // Consume lots
+        let mut consumptions = Vec::new();
+        let mut remaining = sell_amount.number;
+        let mut total_cost = Decimal::ZERO;
+
+        for (idx, lot) in matching_lots {
+            if remaining.is_zero() {
+                break;
+            }
+
+            let consume_amount = remaining.min(lot.amount);
+            let cost_for_this = consume_amount * lot.cost.number;
+
+            consumptions.push(LotConsumption {
+                lot_index: idx,
+                amount_consumed: consume_amount,
+                cost_basis: Amount::new(cost_for_this, lot.cost.currency.clone()),
+            });
+
+            remaining -= consume_amount;
+            total_cost += cost_for_this;
+        }
+
+        Ok(LotSelectionResult {
+            consumptions,
+            total_cost_basis: Amount::new(total_cost, required_cost.currency.clone()),
+        })
+    }
+
+    /// Select lots using AVERAGE cost method
+    fn select_lots_average(
+        lots: &[Lot],
+        sell_amount: &Amount,
+        account: &Account,
+    ) -> Result<LotSelectionResult, ExecutionError> {
+        // Filter lots for matching currency
+        let matching_lots: Vec<_> = lots
+            .iter()
+            .enumerate()
+            .filter(|(_, lot)| lot.currency == sell_amount.currency)
+            .collect();
+
+        if matching_lots.is_empty() {
+            return Err(ExecutionError::InsufficientInventory {
+                account: account.to_string(),
+                currency: sell_amount.currency.clone(),
+                needed: sell_amount.number,
+                available: Decimal::ZERO,
+            });
+        }
+
+        // Calculate total amount and weighted average cost
+        let total_amount: Decimal = matching_lots
+            .iter()
+            .map(|(_, lot)| lot.amount)
+            .sum();
+
+        if total_amount < sell_amount.number {
+            return Err(ExecutionError::InsufficientInventory {
+                account: account.to_string(),
+                currency: sell_amount.currency.clone(),
+                needed: sell_amount.number,
+                available: total_amount,
+            });
+        }
+
+        let total_cost: Decimal = matching_lots
+            .iter()
+            .map(|(_, lot)| lot.amount * lot.cost.number)
+            .sum();
+
+        let avg_cost = total_cost / total_amount;
+
+        // Create proportional consumptions from all lots
+        let mut consumptions = Vec::new();
+        let mut total_consumed = Decimal::ZERO;
+
+        for (i, (idx, lot)) in matching_lots.iter().enumerate() {
+            let proportion = lot.amount / total_amount;
+            let consume_amount = if i == matching_lots.len() - 1 {
+                // Last lot gets any remainder to avoid rounding issues
+                sell_amount.number - total_consumed
+            } else {
+                sell_amount.number * proportion
+            };
+
+            if consume_amount > Decimal::ZERO {
+                consumptions.push(LotConsumption {
+                    lot_index: *idx,
+                    amount_consumed: consume_amount,
+                    cost_basis: Amount::new(
+                        consume_amount * avg_cost,
+                        lot.cost.currency.clone(),
+                    ),
+                });
+                total_consumed += consume_amount;
+            }
+        }
+
+        Ok(LotSelectionResult {
+            consumptions,
+            total_cost_basis: Amount::new(
+                sell_amount.number * avg_cost,
+                sell_amount.currency.clone(),
+            ),
+        })
     }
 }

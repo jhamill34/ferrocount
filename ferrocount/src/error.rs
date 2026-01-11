@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use thiserror::Error;
 
 use crate::types::{Amount, Currency};
+use rust_decimal::Decimal;
 
 #[derive(Error, Debug)]
 pub enum ParseError {
@@ -92,4 +93,24 @@ pub enum ExecutionError {
 
     #[error("Missing price for currency {0}")]
     MissingPrice(Currency),
+
+    #[error("Insufficient inventory for {account}: need {needed} {currency}, have {available}")]
+    InsufficientInventory {
+        account: String,
+        currency: Currency,
+        needed: Decimal,
+        available: Decimal,
+    },
+
+    #[error("STRICT booking requires cost specification for {account}")]
+    StrictRequiresCost { account: String },
+
+    #[error("No matching lots found for {account} with specified cost {cost}")]
+    NoMatchingLots { account: String, cost: Amount },
+
+    #[error("Ambiguous lot selection for {account}: {count} lots match the specified criteria")]
+    AmbiguousLots {
+        account: String,
+        count: usize,
+    },
 }

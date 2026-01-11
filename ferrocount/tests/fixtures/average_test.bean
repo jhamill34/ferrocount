@@ -1,0 +1,33 @@
+; AVERAGE cost booking method test
+; Should use weighted average cost
+
+2020-01-01 open Assets:Stock:AAPL AAPL "AVERAGE"
+2020-01-01 open Assets:Cash USD
+2020-01-01 open Equity:Opening-Balances
+2020-01-01 open Income:Capital-Gains
+
+; Buy first lot - 10 shares at $100 each
+2020-01-10 * "Buy AAPL lot 1"
+  Assets:Stock:AAPL  10 AAPL {100.00 USD}
+  Assets:Cash  -1000.00 USD
+
+; Buy second lot - 10 shares at $110 each
+2020-02-10 * "Buy AAPL lot 2"
+  Assets:Stock:AAPL  10 AAPL {110.00 USD}
+  Assets:Cash  -1100.00 USD
+
+; Check we have 20 shares total
+2020-02-10 balance Assets:Stock:AAPL  20 AAPL
+
+; Sell 15 shares at $110 each - should use average cost
+; Average cost = (10*100 + 10*110) / 20 = 2100 / 20 = 105
+; Total cost basis should be: 15 * 105 = 1575
+; Sale proceeds: 15 * 110 = 1650
+; Capital gain: 1650 - 1575 = 75
+2020-03-10 * "Sell AAPL - AVERAGE should use weighted average"
+  Assets:Stock:AAPL  -15 AAPL @ 110.00 USD
+  Assets:Cash  1650.00 USD
+  Income:Capital-Gains
+
+; Check we have 5 shares remaining
+2020-03-10 balance Assets:Stock:AAPL  5 AAPL
